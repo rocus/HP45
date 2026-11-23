@@ -179,28 +179,17 @@ class HP45Mockup(QWidget):
 
         # (base_label, gold_label, style, row, col, row_span, col_span)
         top_keys = [
-            ("f", None, "shift", 0, 0, 1, 1),
-            ("x^y", "y^x", "func", 0, 1, 1, 1),
-            ("√x", "x²", "func", 0, 2, 1, 1),
-            ("e^x", "%", "func", 0, 3, 1, 1),
-            ("ln", "Δ%", "func", 0, 4, 1, 1),
+            ("1/x", "y^x", "func", 0, 0, 1, 1),
+            ("ln", "log", "func", 0, 1, 1, 1),
+            ("e^x", "10^x", "func", 0, 2, 1, 1),
+            ("FIX", "SCI", "func", 0, 3, 1, 1),
+            ("f", None, "shift", 0, 4, 1, 1),
 
-            ("log", "%T", "func", 1, 0, 1, 1),
-            ("1/x", "P→R", "func", 1, 1, 1, 1),
-            ("x⇄y", "R→P", "func", 1, 2, 1, 1),
-            ("R↓", None, "func", 1, 3, 1, 1),
-            ("STO", None, "func", 1, 4, 1, 1),
-
-            ("RCL", None, "func", 2, 0, 1, 1),
-            ("ENTER", None, "op", 2, 1, 1, 2),
-            ("CHS", None, "op", 2, 3, 1, 1),
-            ("EEX", None, "op", 2, 4, 1, 1),
-
-            ("CLx", None, "op", 3, 0, 1, 1),
-            ("sin", "sin⁻¹", "func", 3, 1, 1, 1),
-            ("cos", "cos⁻¹", "func", 3, 2, 1, 1),
-            ("tan", "tan⁻¹", "func", 3, 3, 1, 1),
-            ("CLR", None, "op", 3, 4, 1, 1),
+            ("x²", "√x", "func", 1, 0, 1, 1),
+            ("→P", "→R", "func", 1, 1, 1, 1),
+            ("sin", "sin⁻¹", "func", 1, 2, 1, 1),
+            ("cos", "cos⁻¹", "func", 1, 3, 1, 1),
+            ("tan", "tan⁻¹", "func", 1, 4, 1, 1),
         ]
 
         bottom_keys = [
@@ -235,7 +224,7 @@ class HP45Mockup(QWidget):
 
         for i in range(5):
             top_grid.setColumnStretch(i, 1)
-        for i in range(4):
+        for i in range(2):
             top_grid.setRowStretch(i, 1)
         for i in range(4):
             bottom_grid.setColumnStretch(i, 1)
