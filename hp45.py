@@ -1,15 +1,16 @@
 """
-HP-45 style RPN calculator — visual layout mockup.
+HP-45 style RPN calculator.
 
-This program displays the HP-45 key layout, including the gold shift key
-and the gold (shifted) function labels printed above each key. The keys
-are not yet wired to actual calculator functions; pressing a key simply
-prints its name to the console.
+This program implements a working HP-45 style RPN calculator with the
+authentic key layout, including the gold shift key and the gold (shifted)
+function labels printed above each key. Press the gold "f" key to arm the
+shift, then press a key to invoke its gold function.
 
 Requires PySide6 (falls back to PySide2 if PySide6 is not installed).
 """
 
 import sys
+import math
 
 try:
     from PySide6.QtWidgets import (
@@ -123,23 +124,166 @@ class KeyWidget(QWidget):
         self.button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.button.setStyleSheet(STYLES[style])
         self.button.setFocusPolicy(Qt.NoFocus)
-        self.button.clicked.connect(lambda: on_press(base_label))
+        self.button.clicked.connect(lambda: on_press(base_label, gold_label))
         layout.addWidget(self.button)
 
 
-class HP45Mockup(QWidget):
-    """Visual mockup of the HP-45 keyboard."""
+class HP45Calculator(QWidget):
+    """A working HP-45 style RPN calculator."""
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("HP-45 RPN Calculator (layout mockup)")
+        self.stack = [0.0, 0.0, 0.0, 0.0]
+        self.entry = ""
+        self.entering = False
+        self.lift_on_next_entry = False
+        self.shift_mode = False
+        self.angle_mode = "DEG"
+        self.display_mode = "FIX"
+        self.display_digits = 4
+        self.pending_display_mode = None
+        self.memory = 0.0
+        self.last_x = 0.0
+        self.stat_n = 0
+        self.stat_sum_x = 0.0
+        self.stat_sum_x2 = 0.0
+        self.stat_sum_y = 0.0
+        self.stat_sum_y2 = 0.0
+        self.stat_sum_xy = 0.0
+        self.conv_toggle = {}
+
+        self.setWindowTitle("HP-45 RPN Calculator")
         self.setMinimumSize(480, 720)
         self.setFocusPolicy(Qt.StrongFocus)
         self.setStyleSheet("background: #2a2a2a;")
         self._build_ui()
+        self._update_display()
 
-    def _on_press(self, name):
-        print(f"key pressed: {name}")
+    # ------------------------------------------------------------- dispatch
+    def _on_press(self, base, gold):
+        if self.pending_display_mode is not None:
+            if base.isdigit():
+                self.display_digits = int(base)
+                self.display_mode = self.pending_display_mode
+                self.pending_display_mode = None
+                self._update_display()
+                return
+            self.pending_display_mode = None
+
+        if base == "f":
+            self.shift_mode = not self.shift_mode
+            self._update_display()
+            return
+
+        if self.shift_mode and gold:
+            self.shift_mode = False
+            self._dispatch(gold)
+        else:
+            self.shift_mode = False
+            self._dispatch(base)
+        self._update_display()
+
+    def _dispatch(self, label):
+        if label.isdigit():
+            self._on_digit(label)
+        elif label == ".":
+            self._on_decimal()
+        elif label == "ENTER":
+            self._on_enter()
+        elif label == "CHS":
+            self._on_chs()
+        elif label == "EEX":
+            self._on_eex()
+        elif label == "CLx":
+            self._on_clx()
+        elif label == "CLEAR":
+            self._on_clear()
+        elif label == "+":
+            self._on_binary("+")
+        elif label == "−":
+            self._on_binary("-")
+        elif label == "×":
+            self._on_binary("*")
+        elif label == "÷":
+            self._on_binary("/")
+        elif label == "y^x":
+            self._on_binary("pow")
+        elif label == "1/x":
+            self._on_unary("inv")
+        elif label == "ln":
+            self._on_unary("ln")
+        elif label == "e^x":
+            self._on_unary("exp")
+        elif label == "10^x":
+            self._on_unary("exp10")
+        elif label == "x²":
+            self._on_unary("sqr")
+        elif label == "√x":
+            self._on_unary("sqrt")
+        elif label == "log":
+            self._on_unary("log")
+        elif label == "sin":
+            self._on_trig("sin")
+        elif label == "cos":
+            self._on_trig("cos")
+        elif label == "tan":
+            self._on_trig("tan")
+        elif label == "sin⁻¹":
+            self._on_trig("asin")
+        elif label == "cos⁻¹":
+            self._on_trig("acos")
+        elif label == "tan⁻¹":
+            self._on_trig("atan")
+        elif label == "x⇄y":
+            self._on_swap()
+        elif label == "R↓":
+            self._on_rolldown()
+        elif label == "STO":
+            self._on_sto()
+        elif label == "RCL":
+            self._on_rcl()
+        elif label == "%":
+            self._on_percent()
+        elif label == "Δ%":
+            self._on_delta_percent()
+        elif label == "n!":
+            self._on_factorial()
+        elif label == "→P":
+            self._on_to_polar()
+        elif label == "→R":
+            self._on_to_rect()
+        elif label == "→D.MS":
+            self._on_to_dms()
+        elif label == "D.MS→":
+            self._on_from_dms()
+        elif label == "DEG":
+            self.angle_mode = "DEG"
+        elif label == "RAD":
+            self.angle_mode = "RAD"
+        elif label == "GRD":
+            self.angle_mode = "GRD"
+        elif label == "FIX":
+            self.pending_display_mode = "FIX"
+        elif label == "SCI":
+            self.pending_display_mode = "SCI"
+        elif label == "ENG":
+            self.pending_display_mode = "ENG"
+        elif label == "last x":
+            self._on_last_x()
+        elif label == "π":
+            self._on_pi()
+        elif label == "sum+":
+            self._on_sum(1)
+        elif label == "sum-":
+            self._on_sum(-1)
+        elif label == "x̄ s":
+            self._on_mean_sd()
+        elif label == "cm/inch":
+            self._on_convert("cm/inch", 2.54)
+        elif label == "kg/lb":
+            self._on_convert("kg/lb", 0.45359237)
+        elif label == "ltr/gal":
+            self._on_convert("ltr/gal", 3.785411784)
 
     def _build_ui(self):
         main_layout = QVBoxLayout(self)
@@ -242,10 +386,445 @@ class HP45Mockup(QWidget):
         for i in range(4):
             bottom_grid.setRowStretch(i, 1)
 
+    # ------------------------------------------------------------- stack ops
+    def _lift(self):
+        self.stack[3] = self.stack[2]
+        self.stack[2] = self.stack[1]
+        self.stack[1] = self.stack[0]
+
+    def _drop(self):
+        self.stack[1] = self.stack[2]
+        self.stack[2] = self.stack[3]
+
+    def _commit_entry(self):
+        if self.entering:
+            try:
+                self.stack[0] = float(self.entry)
+            except ValueError:
+                self.stack[0] = 0.0
+            self.entering = False
+            self.entry = ""
+
+    # ------------------------------------------------------------- handlers
+    def _on_digit(self, d):
+        if not self.entering:
+            if self.lift_on_next_entry:
+                self._lift()
+                self.lift_on_next_entry = False
+            self.entry = d
+            self.entering = True
+        else:
+            if self.entry.lstrip("-") == "0":
+                sign = "-" if self.entry.startswith("-") else ""
+                self.entry = sign + d
+            else:
+                self.entry += d
+        self._update_display()
+
+    def _on_decimal(self):
+        if not self.entering:
+            if self.lift_on_next_entry:
+                self._lift()
+                self.lift_on_next_entry = False
+            self.entry = "0."
+            self.entering = True
+        elif "." not in self.entry and "e" not in self.entry:
+            self.entry += "."
+        self._update_display()
+
+    def _on_enter(self):
+        self._commit_entry()
+        self._lift()
+        self.lift_on_next_entry = False
+        self._update_display()
+
+    def _on_chs(self):
+        if self.entering:
+            if "e" in self.entry:
+                mantissa, exp = self.entry.split("e", 1)
+                exp = exp[1:] if exp.startswith("-") else "-" + exp
+                self.entry = mantissa + "e" + exp
+            elif self.entry.startswith("-"):
+                self.entry = self.entry[1:]
+            else:
+                self.entry = "-" + self.entry
+        else:
+            self.stack[0] = -self.stack[0]
+        self._update_display()
+
+    def _on_eex(self):
+        if not self.entering:
+            if self.lift_on_next_entry:
+                self._lift()
+                self.lift_on_next_entry = False
+            self.entry = "1e"
+            self.entering = True
+        elif "e" not in self.entry:
+            self.entry += "e"
+        self._update_display()
+
+    def _on_clx(self):
+        self.entry = ""
+        self.entering = False
+        self.stack[0] = 0.0
+        self.lift_on_next_entry = False
+        self._update_display()
+
+    def _on_clear(self):
+        self.stack = [0.0, 0.0, 0.0, 0.0]
+        self.entry = ""
+        self.entering = False
+        self.lift_on_next_entry = False
+        self.shift_mode = False
+        self.memory = 0.0
+        self.last_x = 0.0
+        self.stat_n = 0
+        self.stat_sum_x = 0.0
+        self.stat_sum_x2 = 0.0
+        self.stat_sum_y = 0.0
+        self.stat_sum_y2 = 0.0
+        self.stat_sum_xy = 0.0
+        self._update_display()
+
+    def _on_binary(self, op):
+        self._commit_entry()
+        self.last_x = self.stack[0]
+        y = self.stack[1]
+        x = self.stack[0]
+        if op == "+":
+            result = y + x
+        elif op == "-":
+            result = y - x
+        elif op == "*":
+            result = y * x
+        elif op == "/":
+            if x == 0:
+                result = float("inf") if y != 0 else float("nan")
+            else:
+                result = y / x
+        elif op == "pow":
+            try:
+                result = y ** x
+                if isinstance(result, complex):
+                    result = float("nan")
+            except (OverflowError, ValueError):
+                result = float("nan")
+        else:
+            result = x
+        self.stack[0] = result
+        self._drop()
+        self.lift_on_next_entry = True
+        self._update_display()
+
+    def _on_unary(self, func):
+        self._commit_entry()
+        self.last_x = self.stack[0]
+        x = self.stack[0]
+        try:
+            if func == "sqrt":
+                result = math.sqrt(x) if x >= 0 else float("nan")
+            elif func == "sqr":
+                result = x * x
+            elif func == "inv":
+                result = 1.0 / x if x != 0 else float("inf")
+            elif func == "log":
+                result = math.log10(x) if x > 0 else float("nan")
+            elif func == "ln":
+                result = math.log(x) if x > 0 else float("nan")
+            elif func == "exp":
+                result = math.exp(x)
+            elif func == "exp10":
+                result = 10.0 ** x
+            else:
+                result = x
+        except (ValueError, OverflowError):
+            result = float("nan")
+        self.stack[0] = result
+        self.lift_on_next_entry = True
+        self._update_display()
+
+    def _to_radians(self, x):
+        if self.angle_mode == "DEG":
+            return math.radians(x)
+        if self.angle_mode == "GRD":
+            return x * math.pi / 200.0
+        return x
+
+    def _from_radians(self, x):
+        if self.angle_mode == "DEG":
+            return math.degrees(x)
+        if self.angle_mode == "GRD":
+            return x * 200.0 / math.pi
+        return x
+
+    def _on_trig(self, func):
+        self._commit_entry()
+        self.last_x = self.stack[0]
+        x = self.stack[0]
+        try:
+            if func == "sin":
+                result = math.sin(self._to_radians(x))
+            elif func == "cos":
+                result = math.cos(self._to_radians(x))
+            elif func == "tan":
+                result = math.tan(self._to_radians(x))
+            elif func == "asin":
+                result = self._from_radians(math.asin(x)) if -1 <= x <= 1 else float("nan")
+            elif func == "acos":
+                result = self._from_radians(math.acos(x)) if -1 <= x <= 1 else float("nan")
+            elif func == "atan":
+                result = self._from_radians(math.atan(x))
+            else:
+                result = x
+        except (ValueError, OverflowError):
+            result = float("nan")
+        self.stack[0] = result
+        self.lift_on_next_entry = True
+        self._update_display()
+
+    def _on_swap(self):
+        self._commit_entry()
+        self.stack[0], self.stack[1] = self.stack[1], self.stack[0]
+        self.lift_on_next_entry = False
+        self._update_display()
+
+    def _on_rolldown(self):
+        self._commit_entry()
+        x = self.stack[0]
+        self.stack[0] = self.stack[1]
+        self.stack[1] = self.stack[2]
+        self.stack[2] = self.stack[3]
+        self.stack[3] = x
+        self.lift_on_next_entry = False
+        self._update_display()
+
+    def _on_sto(self):
+        self._commit_entry()
+        self.memory = self.stack[0]
+        self.lift_on_next_entry = False
+        self._update_display()
+
+    def _on_rcl(self):
+        if self.lift_on_next_entry:
+            self._lift()
+        self.stack[0] = self.memory
+        self.entering = False
+        self.entry = ""
+        self.lift_on_next_entry = False
+        self._update_display()
+
+    def _on_percent(self):
+        self._commit_entry()
+        self.last_x = self.stack[0]
+        self.stack[0] = self.stack[1] * self.stack[0] / 100.0
+        self.lift_on_next_entry = True
+        self._update_display()
+
+    def _on_delta_percent(self):
+        self._commit_entry()
+        self.last_x = self.stack[0]
+        y = self.stack[1]
+        x = self.stack[0]
+        self.stack[0] = float("nan") if y == 0 else (x - y) / y * 100.0
+        self._drop()
+        self.lift_on_next_entry = True
+        self._update_display()
+
+    def _on_factorial(self):
+        self._commit_entry()
+        self.last_x = self.stack[0]
+        x = self.stack[0]
+        if x < 0 or x != int(x):
+            self.stack[0] = float("nan")
+        else:
+            try:
+                self.stack[0] = float(math.factorial(int(x)))
+            except (OverflowError, ValueError):
+                self.stack[0] = float("inf")
+        self.lift_on_next_entry = True
+        self._update_display()
+
+    def _on_to_polar(self):
+        self._commit_entry()
+        self.last_x = self.stack[0]
+        x = self.stack[0]
+        y = self.stack[1]
+        self.stack[0] = math.hypot(x, y)
+        self.stack[1] = self._from_radians(math.atan2(y, x))
+        self.lift_on_next_entry = True
+        self._update_display()
+
+    def _on_to_rect(self):
+        self._commit_entry()
+        self.last_x = self.stack[0]
+        r = self.stack[0]
+        theta = self._to_radians(self.stack[1])
+        self.stack[0] = r * math.cos(theta)
+        self.stack[1] = r * math.sin(theta)
+        self.lift_on_next_entry = True
+        self._update_display()
+
+    def _on_to_dms(self):
+        self._commit_entry()
+        self.last_x = self.stack[0]
+        x = self.stack[0]
+        sign = -1.0 if x < 0 else 1.0
+        x = abs(x)
+        d = int(x)
+        m = int((x - d) * 60)
+        s = ((x - d) * 60 - m) * 60
+        self.stack[0] = sign * (d + m / 100.0 + s / 10000.0)
+        self.lift_on_next_entry = True
+        self._update_display()
+
+    def _on_from_dms(self):
+        self._commit_entry()
+        self.last_x = self.stack[0]
+        x = self.stack[0]
+        sign = -1.0 if x < 0 else 1.0
+        x = abs(x)
+        d = int(x)
+        m = int((x - d) * 100)
+        s = ((x - d) * 100 - m) * 100
+        self.stack[0] = sign * (d + m / 60.0 + s / 3600.0)
+        self.lift_on_next_entry = True
+        self._update_display()
+
+    def _on_last_x(self):
+        if self.lift_on_next_entry:
+            self._lift()
+        self.stack[0] = self.last_x
+        self.entering = False
+        self.entry = ""
+        self.lift_on_next_entry = False
+        self._update_display()
+
+    def _on_pi(self):
+        if not self.entering and self.lift_on_next_entry:
+            self._lift()
+        self.stack[0] = math.pi
+        self.entering = False
+        self.entry = ""
+        self.lift_on_next_entry = False
+        self._update_display()
+
+    def _on_sum(self, sign):
+        self._commit_entry()
+        x = self.stack[0]
+        y = self.stack[1]
+        self.stat_n += sign
+        self.stat_sum_x += sign * x
+        self.stat_sum_x2 += sign * x * x
+        self.stat_sum_y += sign * y
+        self.stat_sum_y2 += sign * y * y
+        self.stat_sum_xy += sign * x * y
+        self.lift_on_next_entry = True
+        self._update_display()
+
+    def _on_mean_sd(self):
+        if self.stat_n <= 0:
+            self.stack[0] = float("nan")
+            self.stack[1] = float("nan")
+        else:
+            n = self.stat_n
+            mean_x = self.stat_sum_x / n
+            if n > 1:
+                var_x = (self.stat_sum_x2 - n * mean_x * mean_x) / (n - 1)
+                sd_x = math.sqrt(max(var_x, 0.0))
+            else:
+                sd_x = 0.0
+            self.stack[0] = mean_x
+            self.stack[1] = sd_x
+        self.lift_on_next_entry = True
+        self._update_display()
+
+    def _on_convert(self, key, factor):
+        self._commit_entry()
+        self.last_x = self.stack[0]
+        if self.conv_toggle.get(key, False):
+            self.stack[0] = self.stack[0] * factor
+        else:
+            self.stack[0] = self.stack[0] / factor
+        self.conv_toggle[key] = not self.conv_toggle.get(key, False)
+        self.lift_on_next_entry = True
+        self._update_display()
+
+    # -------------------------------------------------------------- display
+    def _format(self, n):
+        if isinstance(n, float):
+            if math.isnan(n):
+                return "NaN"
+            if math.isinf(n):
+                return "∞" if n > 0 else "-∞"
+        if self.display_mode == "FIX":
+            return f"{n:.{self.display_digits}f}"
+        if self.display_mode == "SCI":
+            return f"{n:.{self.display_digits}e}"
+        if self.display_mode == "ENG":
+            return self._format_eng(n)
+        return f"{n:.10g}"
+
+    def _format_eng(self, n):
+        if n == 0:
+            return "0"
+        exp = int(math.floor(math.log10(abs(n)) / 3.0) * 3)
+        mantissa = n / (10.0 ** exp)
+        return f"{mantissa:.{self.display_digits}f}e{exp:+d}"
+
+    def _update_display(self):
+        if self.entering:
+            self.display.setText(self.entry if self.entry else "0")
+        else:
+            self.display.setText(self._format(self.stack[0]))
+
+        t = self._format(self.stack[3])
+        z = self._format(self.stack[2])
+        y = self._format(self.stack[1])
+        flags = []
+        if self.shift_mode:
+            flags.append("f")
+        flags.append(self.angle_mode)
+        flags.append(self.display_mode)
+        self.stack_label.setText(
+            f"T: {t}    Z: {z}    Y: {y}    [{' '.join(flags)}]"
+        )
+
+    # ------------------------------------------------------------- keyboard
+    def keyPressEvent(self, event):
+        text = event.text()
+        key = event.key()
+
+        if text.isdigit():
+            self._on_press(text, None)
+        elif text == ".":
+            self._on_press(".", None)
+        elif key in (Qt.Key_Return, Qt.Key_Enter):
+            self._on_press("ENTER", None)
+        elif text == "+":
+            self._on_press("+", None)
+        elif text == "-":
+            self._on_press("−", None)
+        elif text == "*":
+            self._on_press("×", None)
+        elif text == "/":
+            self._on_press("÷", None)
+        elif key == Qt.Key_Backspace:
+            if self.entering:
+                self.entry = self.entry[:-1]
+                if self.entry in ("", "-"):
+                    self.entry = ""
+                    self.entering = False
+                    self.stack[0] = 0.0
+                self._update_display()
+        elif key == Qt.Key_Escape:
+            self._on_clx()
+        else:
+            super().keyPressEvent(event)
+
 
 def main():
     app = QApplication(sys.argv)
-    calc = HP45Mockup()
+    calc = HP45Calculator()
     calc.show()
     calc.setFocus()
     if _PYSIDE6:
