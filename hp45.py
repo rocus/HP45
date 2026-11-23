@@ -101,6 +101,23 @@ STYLES = {
         " border-top: 2px solid #5a4508; border-bottom: 2px solid #ffe98a;"
         " border-left: 1px solid #5a4508; }"
     ),
+    "grey": (
+        "QPushButton {"
+        " background: qlineargradient(x1:0, y1:0, x2:0, y2:1,"
+        " stop:0 #9a9a9a, stop:0.12 #7a7a7a, stop:0.5 #5a5a5a, stop:1 #3a3a3a);"
+        " color: #ffffff; font-size: 16px;"
+        " border: 1px solid #2a2a2a; border-top: 2px solid #c0c0c0;"
+        " border-left: 1px solid #a0a0a0; border-bottom: 2px solid #2a2a2a;"
+        " border-radius: 6px; padding: 8px; }"
+        "QPushButton:hover {"
+        " background: qlineargradient(x1:0, y1:0, x2:0, y2:1,"
+        " stop:0 #aaaaaa, stop:0.12 #8a8a8a, stop:0.5 #6a6a6a, stop:1 #4a4a4a); }"
+        "QPushButton:pressed {"
+        " background: qlineargradient(x1:0, y1:0, x2:0, y2:1,"
+        " stop:0 #2a2a2a, stop:1 #5a5a5a);"
+        " border-top: 2px solid #2a2a2a; border-bottom: 2px solid #c0c0c0;"
+        " border-left: 1px solid #2a2a2a; }"
+    ),
 }
 
 
@@ -355,35 +372,35 @@ class HP45Calculator(QWidget):
             ("cos", "cos⁻¹", "func", 1, 3, 1, 1),
             ("tan", "tan⁻¹", "func", 1, 4, 1, 1),
 
-            ("x⇄y", "n!", "func", 2, 0, 1, 1),
-            ("R↓", "x̄ s", "func", 2, 1, 1, 1),
-            ("STO", "→D.MS", "func", 2, 2, 1, 1),
-            ("RCL", "D.MS→", "func", 2, 3, 1, 1),
+            ("x⇄y", "n!", "grey", 2, 0, 1, 1),
+            ("R↓", "x̄ s", "grey", 2, 1, 1, 1),
+            ("STO", "→D.MS", "grey", 2, 2, 1, 1),
+            ("RCL", "D.MS→", "grey", 2, 3, 1, 1),
             ("%", "Δ%", "func", 2, 4, 1, 1),
 
-            ("ENTER", "DEG", "op", 3, 0, 1, 2),
-            ("CHS", "RAD", "op", 3, 2, 1, 1),
-            ("EEX", "GRD", "op", 3, 3, 1, 1),
-            ("CLx", "CLEAR", "op", 3, 4, 1, 1),
+            ("ENTER", "DEG", "grey", 3, 0, 1, 2),
+            ("CHS", "RAD", "grey", 3, 2, 1, 1),
+            ("EEX", "GRD", "grey", 3, 3, 1, 1),
+            ("CLx", "CLEAR", "grey", 3, 4, 1, 1),
         ]
 
         bottom_keys = [
-            ("−", None, "op", 0, 0, 1, 1),
+            ("−", None, "grey", 0, 0, 1, 1),
             ("7", "cm/inch", "digit", 0, 1, 1, 1),
             ("8", "kg/lb", "digit", 0, 2, 1, 1),
             ("9", "ltr/gal", "digit", 0, 3, 1, 1),
 
-            ("+", None, "op", 1, 0, 1, 1),
+            ("+", None, "grey", 1, 0, 1, 1),
             ("4", None, "digit", 1, 1, 1, 1),
             ("5", None, "digit", 1, 2, 1, 1),
             ("6", None, "digit", 1, 3, 1, 1),
 
-            ("×", None, "op", 2, 0, 1, 1),
+            ("×", None, "grey", 2, 0, 1, 1),
             ("1", None, "digit", 2, 1, 1, 1),
             ("2", None, "digit", 2, 2, 1, 1),
             ("3", None, "digit", 2, 3, 1, 1),
 
-            ("÷", None, "op", 3, 0, 1, 1),
+            ("÷", None, "grey", 3, 0, 1, 1),
             ("0", "last x", "digit", 3, 1, 1, 1),
             (".", "π", "digit", 3, 2, 1, 1),
             ("sum+", "sum-", "func", 3, 3, 1, 1),
