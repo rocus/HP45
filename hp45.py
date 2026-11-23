@@ -190,6 +190,17 @@ class HP45Mockup(QWidget):
             ("sin", "sin⁻¹", "func", 1, 2, 1, 1),
             ("cos", "cos⁻¹", "func", 1, 3, 1, 1),
             ("tan", "tan⁻¹", "func", 1, 4, 1, 1),
+
+            ("x⇄y", "n!", "func", 2, 0, 1, 1),
+            ("R↓", "x̄ s", "func", 2, 1, 1, 1),
+            ("STO", "→D.MS", "func", 2, 2, 1, 1),
+            ("RCL", "D.MS→", "func", 2, 3, 1, 1),
+            ("%", "Δ%", "func", 2, 4, 1, 1),
+
+            ("ENTER", "DEG", "op", 3, 0, 1, 2),
+            ("CHS", "RAD", "op", 3, 2, 1, 1),
+            ("EEX", "GRD", "op", 3, 3, 1, 1),
+            ("CLx", "CLEAR", "op", 3, 4, 1, 1),
         ]
 
         bottom_keys = [
@@ -224,7 +235,7 @@ class HP45Mockup(QWidget):
 
         for i in range(5):
             top_grid.setColumnStretch(i, 1)
-        for i in range(2):
+        for i in range(4):
             top_grid.setRowStretch(i, 1)
         for i in range(4):
             bottom_grid.setColumnStretch(i, 1)
