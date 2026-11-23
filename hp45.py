@@ -142,7 +142,8 @@ class HP45Calculator(QWidget):
         self.display_mode = "FIX"
         self.display_digits = 4
         self.pending_display_mode = None
-        self.memory = 0.0
+        self.pending_register_op = None
+        self.registers = [0.0] * 9
         self.last_x = 0.0
         self.stat_n = 0
         self.stat_sum_x = 0.0
@@ -161,6 +162,25 @@ class HP45Calculator(QWidget):
 
     # ------------------------------------------------------------- dispatch
     def _on_press(self, base, gold):
+        if self.pending_register_op is not None:
+            if base.isdigit() and base != "0":
+                reg = int(base) - 1
+                if self.pending_register_op == "STO":
+                    self._commit_entry()
+                    self.registers[reg] = self.stack[0]
+                    self.lift_on_next_entry = False
+                else:
+                    if self.lift_on_next_entry:
+                        self._lift()
+                    self.stack[0] = self.registers[reg]
+                    self.entering = False
+                    self.entry = ""
+                    self.lift_on_next_entry = False
+                self.pending_register_op = None
+                self._update_display()
+                return
+            self.pending_register_op = None
+
         if self.pending_display_mode is not None:
             if base.isdigit():
                 self.display_digits = int(base)
@@ -476,7 +496,9 @@ class HP45Calculator(QWidget):
         self.entering = False
         self.lift_on_next_entry = False
         self.shift_mode = False
-        self.memory = 0.0
+        self.pending_display_mode = None
+        self.pending_register_op = None
+        self.registers = [0.0] * 9
         self.last_x = 0.0
         self.stat_n = 0
         self.stat_sum_x = 0.0
@@ -599,18 +621,11 @@ class HP45Calculator(QWidget):
         self._update_display()
 
     def _on_sto(self):
-        self._commit_entry()
-        self.memory = self.stack[0]
-        self.lift_on_next_entry = False
+        self.pending_register_op = "STO"
         self._update_display()
 
     def _on_rcl(self):
-        if self.lift_on_next_entry:
-            self._lift()
-        self.stack[0] = self.memory
-        self.entering = False
-        self.entry = ""
-        self.lift_on_next_entry = False
+        self.pending_register_op = "RCL"
         self._update_display()
 
     def _on_percent(self):
@@ -783,6 +798,8 @@ class HP45Calculator(QWidget):
         flags = []
         if self.shift_mode:
             flags.append("f")
+        if self.pending_register_op is not None:
+            flags.append(self.pending_register_op)
         flags.append(self.angle_mode)
         flags.append(self.display_mode)
         self.stack_label.setText(
