@@ -204,25 +204,25 @@ class HP45Mockup(QWidget):
         ]
 
         bottom_keys = [
-            ("−", "Σ-", "op", 0, 0, 1, 1),
-            ("7", "FIX", "digit", 0, 1, 1, 1),
-            ("8", "SCI", "digit", 0, 2, 1, 1),
-            ("9", "ENG", "digit", 0, 3, 1, 1),
+            ("−", None, "op", 0, 0, 1, 1),
+            ("7", "cm/inch", "digit", 0, 1, 1, 1),
+            ("8", "kg/lb", "digit", 0, 2, 1, 1),
+            ("9", "ltr/gal", "digit", 0, 3, 1, 1),
 
-            ("+", "Σ+", "op", 1, 0, 1, 1),
-            ("4", "DEG", "digit", 1, 1, 1, 1),
-            ("5", "RAD", "digit", 1, 2, 1, 1),
-            ("6", "GRD", "digit", 1, 3, 1, 1),
+            ("+", None, "op", 1, 0, 1, 1),
+            ("4", None, "digit", 1, 1, 1, 1),
+            ("5", None, "digit", 1, 2, 1, 1),
+            ("6", None, "digit", 1, 3, 1, 1),
 
-            ("×", "MEAN", "op", 2, 0, 1, 1),
-            ("1", "INT", "digit", 2, 1, 1, 1),
-            ("2", "FRAC", "digit", 2, 2, 1, 1),
-            ("3", "ABS", "digit", 2, 3, 1, 1),
+            ("×", None, "op", 2, 0, 1, 1),
+            ("1", None, "digit", 2, 1, 1, 1),
+            ("2", None, "digit", 2, 2, 1, 1),
+            ("3", None, "digit", 2, 3, 1, 1),
 
-            ("÷", "S.D.", "op", 3, 0, 1, 1),
-            ("0", "n!", "digit", 3, 1, 1, 1),
-            (".", "RND", "digit", 3, 2, 1, 1),
-            ("π", None, "func", 3, 3, 1, 1),
+            ("÷", None, "op", 3, 0, 1, 1),
+            ("0", "last x", "digit", 3, 1, 1, 1),
+            (".", "π", "digit", 3, 2, 1, 1),
+            ("sum+", "sum-", "func", 3, 3, 1, 1),
         ]
 
         for base, gold, style, r, c, rs, cs in top_keys:
