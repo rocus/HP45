@@ -801,7 +801,7 @@ class HP45Calculator(QWidget):
             return "0"
         exp = int(math.floor(math.log10(abs(n)) / 3.0) * 3)
         mantissa = n / (10.0 ** exp)
-        return f"{mantissa:.{self.display_digits}f}e{exp:+d}"
+        return f"{mantissa:.{self.display_digits}f}e{exp:+03d}"
 
     def _update_display(self):
         if self.entering:
