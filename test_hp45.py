@@ -14,28 +14,29 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import hp45
 
 
-class _Approx:
-    """Minimal stand-in for pytest.approx so the suite runs without pytest."""
+try:
+    import pytest
+except ImportError:
+    class _Approx:
+        """Minimal stand-in for pytest.approx so the suite runs without pytest."""
 
-    def __init__(self, expected, rel=1e-9, abs_tol=1e-12):
-        self.expected = expected
-        self.rel = rel
-        self.abs_tol = abs_tol
+        def __init__(self, expected, rel=1e-9, abs_tol=1e-12):
+            self.expected = expected
+            self.rel = rel
+            self.abs_tol = abs_tol
 
-    def __eq__(self, actual):
-        return math.isclose(
-            actual, self.expected, rel_tol=self.rel, abs_tol=self.abs_tol
-        )
+        def __eq__(self, actual):
+            return math.isclose(
+                actual, self.expected, rel_tol=self.rel, abs_tol=self.abs_tol
+            )
 
-    def __repr__(self):
-        return f"approx({self.expected!r})"
+        def __repr__(self):
+            return f"approx({self.expected!r})"
 
+    class _PytestShim:
+        approx = staticmethod(_Approx)
 
-class _PytestShim:
-    approx = staticmethod(_Approx)
-
-
-pytest = _PytestShim()
+    pytest = _PytestShim()
 
 
 def press(calc, *labels):
@@ -48,6 +49,18 @@ def gold(calc, base, gold_label):
     """Press the gold shift key, then a key to invoke its gold function."""
     calc._on_press("f", None)
     calc._on_press(base, gold_label)
+
+
+if hasattr(pytest, "fixture"):
+    @pytest.fixture(scope="session")
+    def _qapp():
+        return hp45.QApplication.instance() or hp45.QApplication([])
+
+    @pytest.fixture
+    def calc(_qapp):
+        c = hp45.HP45Calculator()
+        yield c
+        c.close()
 
 
 # --------------------------------------------------------------- arithmetic
