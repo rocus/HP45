@@ -169,6 +169,7 @@ class HP45Calculator(QWidget):
         self.stat_sum_y2 = 0.0
         self.stat_sum_xy = 0.0
         self.conv_toggle = {}
+        self.keys = {}
 
         self.setWindowTitle("HP-45 RPN Calculator")
         self.setMinimumSize(480, 720)
@@ -408,10 +409,12 @@ class HP45Calculator(QWidget):
 
         for base, gold, style, r, c, rs, cs in top_keys:
             key = KeyWidget(base, gold, style, self._on_press)
+            self.keys[base] = key
             top_grid.addWidget(key, r, c, rs, cs)
 
         for base, gold, style, r, c, rs, cs in bottom_keys:
             key = KeyWidget(base, gold, style, self._on_press)
+            self.keys[base] = key
             bottom_grid.addWidget(key, r, c, rs, cs)
 
         for i in range(5):
