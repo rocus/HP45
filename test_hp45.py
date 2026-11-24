@@ -2,30 +2,40 @@
 
 These tests drive the calculator through its key-press handler, so they
 exercise the same code paths as the GUI without needing a display.
+
+Runs without pytest: `python3 test_hp45.py`.
 """
 
+import math
 import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-import math
-
-import pytest
-
 import hp45
 
 
-@pytest.fixture(scope="session")
-def app():
-    app = hp45.QApplication.instance() or hp45.QApplication([])
-    yield app
+class _Approx:
+    """Minimal stand-in for pytest.approx so the suite runs without pytest."""
+
+    def __init__(self, expected, rel=1e-9, abs_tol=1e-12):
+        self.expected = expected
+        self.rel = rel
+        self.abs_tol = abs_tol
+
+    def __eq__(self, actual):
+        return math.isclose(
+            actual, self.expected, rel_tol=self.rel, abs_tol=self.abs_tol
+        )
+
+    def __repr__(self):
+        return f"approx({self.expected!r})"
 
 
-@pytest.fixture
-def calc(app):
-    c = hp45.HP45Calculator()
-    yield c
-    c.close()
+class _PytestShim:
+    approx = staticmethod(_Approx)
+
+
+pytest = _PytestShim()
 
 
 def press(calc, *labels):
@@ -286,3 +296,29 @@ def test_clear(calc):
     gold(calc, "CLx", "CLEAR")
     assert calc.stack == [0.0, 0.0, 0.0, 0.0]
     assert calc.registers == [0.0] * 9
+
+
+def _run():
+    app = hp45.QApplication.instance() or hp45.QApplication([])
+    tests = [
+        (name, obj)
+        for name, obj in sorted(globals().items())
+        if name.startswith("test_") and callable(obj)
+    ]
+    failures = 0
+    for name, fn in tests:
+        calc = hp45.HP45Calculator()
+        try:
+            fn(calc)
+            print(f"PASS {name}")
+        except Exception as exc:  # noqa: BLE001
+            failures += 1
+            print(f"FAIL {name}: {exc!r}")
+        finally:
+            calc.close()
+    print(f"\n{len(tests) - failures} passed, {failures} failed")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_run())
