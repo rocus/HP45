@@ -172,10 +172,11 @@ class HP45Calculator(QWidget):
         self.keys = {}
 
         self.setWindowTitle("HP-45 RPN Calculator")
-        self.setMinimumSize(269, 504)
+        self.setMinimumSize(250, 500)
         self.setFocusPolicy(Qt.StrongFocus)
         self.setStyleSheet("background: #2a2a2a;")
         self._build_ui()
+        self.resize(250, 500)
         self._update_display()
 
     # ------------------------------------------------------------- dispatch
