@@ -176,7 +176,7 @@ class HP45Calculator(QWidget):
         self.setFocusPolicy(Qt.StrongFocus)
         self.setStyleSheet("background: #2a2a2a;")
         self._build_ui()
-        self.resize(300, 600)
+        self.resize(350, 550)
         self._update_display()
 
     # ------------------------------------------------------------- dispatch
