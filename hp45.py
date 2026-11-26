@@ -40,7 +40,7 @@ STYLES = {
         " color: #f5f5f5; font-size: 10px;"
         " border: 1px solid #050505; border-top: 2px solid #9a9a9a;"
         " border-left: 1px solid #7a7a7a; border-bottom: 2px solid #050505;"
-        " border-radius: 6px; padding: 10px; }"
+        " border-radius: 6px; padding: 7px; }"
         "QPushButton:hover {"
         " background: qlineargradient(x1:0, y1:0, x2:0, y2:1,"
         " stop:0 #7e7e7e, stop:0.12 #606060, stop:0.5 #3d3d3d, stop:1 #1e1e1e); }"
@@ -57,7 +57,7 @@ STYLES = {
         " color: #ffffff; font-size: 10px;"
         " border: 1px solid #071a2a; border-top: 2px solid #6fb0e0;"
         " border-left: 1px solid #3a7fbd; border-bottom: 2px solid #071a2a;"
-        " border-radius: 6px; padding: 10px; }"
+        " border-radius: 6px; padding: 7px; }"
         "QPushButton:hover {"
         " background: qlineargradient(x1:0, y1:0, x2:0, y2:1,"
         " stop:0 #5a9cd4, stop:0.12 #3a7fbd, stop:0.5 #2a6aa0, stop:1 #163a5a); }"
@@ -74,7 +74,7 @@ STYLES = {
         " color: #ffffff; font-size: 10px;"
         " border: 1px solid #050505; border-top: 2px solid #9a9a9a;"
         " border-left: 1px solid #7a7a7a; border-bottom: 2px solid #050505;"
-        " border-radius: 6px; padding: 6px; }"
+        " border-radius: 6px; padding: 4px; }"
         "QPushButton:hover {"
         " background: qlineargradient(x1:0, y1:0, x2:0, y2:1,"
         " stop:0 #7e7e7e, stop:0.12 #606060, stop:0.5 #444444, stop:1 #222222); }"
@@ -91,7 +91,7 @@ STYLES = {
         " color: #1a1a1a; font-size: 10px; font-weight: bold;"
         " border: 1px solid #5a4508; border-top: 2px solid #ffe98a;"
         " border-left: 1px solid #e0c050; border-bottom: 2px solid #5a4508;"
-        " border-radius: 6px; padding: 10px; }"
+        " border-radius: 6px; padding: 7px; }"
         "QPushButton:hover {"
         " background: qlineargradient(x1:0, y1:0, x2:0, y2:1,"
         " stop:0 #ffe070, stop:0.12 #e4bf47, stop:0.5 #c8a42f, stop:1 #9a7d20); }"
@@ -108,7 +108,7 @@ STYLES = {
         " color: #ffffff; font-size: 10px;"
         " border: 1px solid #2a2a2a; border-top: 2px solid #c0c0c0;"
         " border-left: 1px solid #a0a0a0; border-bottom: 2px solid #2a2a2a;"
-        " border-radius: 6px; padding: 8px; }"
+        " border-radius: 6px; padding: 6px; }"
         "QPushButton:hover {"
         " background: qlineargradient(x1:0, y1:0, x2:0, y2:1,"
         " stop:0 #aaaaaa, stop:0.12 #8a8a8a, stop:0.5 #6a6a6a, stop:1 #4a4a4a); }"
@@ -134,7 +134,7 @@ class KeyWidget(QWidget):
         self.gold_label.setAlignment(Qt.AlignCenter)
         self.gold_label.setFont(QFont("Sans", 8))
         self.gold_label.setStyleSheet(f"color: {GOLD}; background: transparent;")
-        self.gold_label.setFixedHeight(14)
+        self.gold_label.setFixedHeight(10)
         layout.addWidget(self.gold_label)
 
         self.button = QPushButton(base_label)
@@ -172,8 +172,7 @@ class HP45Calculator(QWidget):
         self.keys = {}
 
         self.setWindowTitle("HP-45 RPN Calculator")
-        self.setMinimumSize(480, 720)
-#       self.setMinimumSize(300, 450)
+        self.setMinimumSize(336, 504)
         self.setFocusPolicy(Qt.StrongFocus)
         self.setStyleSheet("background: #2a2a2a;")
         self._build_ui()
