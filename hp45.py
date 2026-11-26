@@ -37,7 +37,7 @@ STYLES = {
         "QPushButton {"
         " background: qlineargradient(x1:0, y1:0, x2:0, y2:1,"
         " stop:0 #6e6e6e, stop:0.12 #525252, stop:0.5 #333333, stop:1 #161616);"
-        " color: #f5f5f5; font-size: 18px;"
+        " color: #f5f5f5; font-size: 10px;"
         " border: 1px solid #050505; border-top: 2px solid #9a9a9a;"
         " border-left: 1px solid #7a7a7a; border-bottom: 2px solid #050505;"
         " border-radius: 6px; padding: 10px; }"
@@ -54,7 +54,7 @@ STYLES = {
         "QPushButton {"
         " background: qlineargradient(x1:0, y1:0, x2:0, y2:1,"
         " stop:0 #4a8cc4, stop:0.12 #2f6ea8, stop:0.5 #1f4e79, stop:1 #0f2c44);"
-        " color: #ffffff; font-size: 18px;"
+        " color: #ffffff; font-size: 10px;"
         " border: 1px solid #071a2a; border-top: 2px solid #6fb0e0;"
         " border-left: 1px solid #3a7fbd; border-bottom: 2px solid #071a2a;"
         " border-radius: 6px; padding: 10px; }"
@@ -71,7 +71,7 @@ STYLES = {
         "QPushButton {"
         " background: qlineargradient(x1:0, y1:0, x2:0, y2:1,"
         " stop:0 #6e6e6e, stop:0.12 #525252, stop:0.5 #3a3a3a, stop:1 #1a1a1a);"
-        " color: #ffffff; font-size: 14px;"
+        " color: #ffffff; font-size: 10px;"
         " border: 1px solid #050505; border-top: 2px solid #9a9a9a;"
         " border-left: 1px solid #7a7a7a; border-bottom: 2px solid #050505;"
         " border-radius: 6px; padding: 6px; }"
@@ -88,7 +88,7 @@ STYLES = {
         "QPushButton {"
         " background: qlineargradient(x1:0, y1:0, x2:0, y2:1,"
         " stop:0 #f0d060, stop:0.12 #d4af37, stop:0.5 #b8941f, stop:1 #8a6d10);"
-        " color: #1a1a1a; font-size: 16px; font-weight: bold;"
+        " color: #1a1a1a; font-size: 10px; font-weight: bold;"
         " border: 1px solid #5a4508; border-top: 2px solid #ffe98a;"
         " border-left: 1px solid #e0c050; border-bottom: 2px solid #5a4508;"
         " border-radius: 6px; padding: 10px; }"
@@ -105,7 +105,7 @@ STYLES = {
         "QPushButton {"
         " background: qlineargradient(x1:0, y1:0, x2:0, y2:1,"
         " stop:0 #9a9a9a, stop:0.12 #7a7a7a, stop:0.5 #5a5a5a, stop:1 #3a3a3a);"
-        " color: #ffffff; font-size: 16px;"
+        " color: #ffffff; font-size: 10px;"
         " border: 1px solid #2a2a2a; border-top: 2px solid #c0c0c0;"
         " border-left: 1px solid #a0a0a0; border-bottom: 2px solid #2a2a2a;"
         " border-radius: 6px; padding: 8px; }"
@@ -173,6 +173,7 @@ class HP45Calculator(QWidget):
 
         self.setWindowTitle("HP-45 RPN Calculator")
         self.setMinimumSize(480, 720)
+#       self.setMinimumSize(300, 450)
         self.setFocusPolicy(Qt.StrongFocus)
         self.setStyleSheet("background: #2a2a2a;")
         self._build_ui()
@@ -369,9 +370,9 @@ class HP45Calculator(QWidget):
 
             ("x²", "√x", "func", 1, 0, 1, 1),
             ("→P", "→R", "func", 1, 1, 1, 1),
-            ("sin", "sin⁻¹", "func", 1, 2, 1, 1),
-            ("cos", "cos⁻¹", "func", 1, 3, 1, 1),
-            ("tan", "tan⁻¹", "func", 1, 4, 1, 1),
+            ("SIN", "sin⁻¹", "func", 1, 2, 1, 1),
+            ("COS", "cos⁻¹", "func", 1, 3, 1, 1),
+            ("TAN", "tan⁻¹", "func", 1, 4, 1, 1),
 
             ("x⇄y", "n!", "grey", 2, 0, 1, 1),
             ("R↓", "x̄ s", "grey", 2, 1, 1, 1),
