@@ -345,7 +345,7 @@ class HP45Calculator(QWidget):
 
         self.display = QLabel("0")
         self.display.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        self.display.setFont(QFont("Monospace", 24, QFont.Bold))
+        self.display.setFont(QFont("Monospace", 16, QFont.Bold))
         self.display.setStyleSheet(
             "color: #ff3b30; background: #1a1a1a; padding: 8px; border-radius: 4px;"
         )
